@@ -17,7 +17,6 @@ package liquibase.ext.percona;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 import liquibase.Scope;
 import liquibase.change.ChangeMetaData;
@@ -41,8 +40,6 @@ public class PerconaRawSQLChange extends RawSQLChange implements PerconaChange {
 
     private static Logger log = Scope.getCurrentScope().getLog(PerconaRawSQLChange.class);
 
-    private static final Pattern DIRECTIVE_LINE = Pattern.compile("(?im)^[ \\t]*--[ \\t]*liquibasePercona:.*(?:\\r?\\n|$)");
-
     private boolean determinedTargetNames;
     private String targetDatabaseName;
     private String targetTableName;
@@ -60,23 +57,16 @@ public class PerconaRawSQLChange extends RawSQLChange implements PerconaChange {
     }
 
     /**
-     * Whether the sql contains a {@code --liquibasePercona:} directive line.
-     */
-    static boolean hasDirectives(String sql) {
-        return sql != null && DIRECTIVE_LINE.matcher(sql).find();
-    }
-
-    /**
      * The statements of this change without its {@code --liquibasePercona:} directive lines. The parser already read
      * them, and they are not valid comments in MySQL (no space after {@code --}), so they must not reach the database
      * when comments are kept. The sql of the change, and so its checksum, stays as written.
      */
     private SqlStatement[] generateStatementsWithoutDirectives(Database database) {
         String sql = getSql();
-        if (!hasDirectives(sql)) {
+        if (!SqlDirectives.hasDirectives(sql)) {
             return super.generateStatements(database);
         }
-        RawSQLChange withoutDirectives = new RawSQLChange(DIRECTIVE_LINE.matcher(sql).replaceAll(""));
+        RawSQLChange withoutDirectives = new RawSQLChange(SqlDirectives.withoutDirectives(sql));
         withoutDirectives.setChangeSet(getChangeSet());
         withoutDirectives.setSplitStatements(isSplitStatements());
         withoutDirectives.setStripComments(isStripComments(), isStripCommentsUsedDefaultValue());
