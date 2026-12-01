@@ -47,15 +47,15 @@ public class MockedTomcatJdbcConnection {
         pooledConnection.connect();
         InvocationHandler invocationHandler = (proxy, method, args) -> {
             Connection connection = pooledConnection.getConnection();
-            if ("unwrap".equals(method.getName()) && args != null && args[0] instanceof Class
-                && "org.apache.tomcat.jdbc.pool.PooledConnection".equals(((Class<?>) args[0]).getName())) {
+            if ("unwrap".equals(method.getName()) && args != null && args.length == 1
+                    && args[0] instanceof Class
+                    && ((Class<?>) args[0]).isInstance(pooledConnection)) {
                 return pooledConnection;
             }
             return method.invoke(connection, args);
         };
-        Connection connection = (Connection) Proxy.newProxyInstance(MockedTomcatJdbcConnection.class.getClassLoader(),
+        return (Connection) Proxy.newProxyInstance(MockedTomcatJdbcConnection.class.getClassLoader(),
                 new Class[] {Connection.class}, invocationHandler);
-        return connection;
     }
 
     private static class MockDataSource implements DataSource {
