@@ -13,6 +13,61 @@ For Issues:
 Replace: [#$1](https://github.com/liquibase/liquibase-percona/issues/$1)
 -->
 
+## [v5.0.4.1](https://github.com/liquibase/liquibase-percona/tree/v5.0.4.1) (2026-12-01)
+
+## 🐛 Bug Fixes 🛠
+
+- ([#802](https://github.com/liquibase/liquibase-percona/pull/802)) fix: keep --liquibasePercona directive lines away from the database @filipelautert
+- ([#801](https://github.com/liquibase/liquibase-percona/pull/801)) Fix [#756](https://github.com/liquibase/liquibase-percona/issues/756): Keep the parsed changesets and delegate to the next sql parser @filipelautert
+
+## 🧰 Maintenance
+
+- ([#829](https://github.com/liquibase/liquibase-percona/pull/829)) chore: Prepare release 5.0.4.1 @adangel
+- ([#817](https://github.com/liquibase/liquibase-percona/pull/817)) [TECHOPS-1299] Read the vault through grouped secrets @mariiapisarenko
+- ([#778](https://github.com/liquibase/liquibase-percona/pull/778)) fix(ci): run dependabot-automerge on pull\_request instead of pull\_request\_target [TECHOPS-1328] @mariiapisarenko
+- ([#765](https://github.com/liquibase/liquibase-percona/pull/765)) ci: split PR build from Dependabot automerge [TECHOPS-1255] @mariiapisarenko
+
+## 🤖 Security Driver and Other Updates
+
+<details>
+<summary>32 changes</summary>
+
+- ([#811](https://github.com/liquibase/liquibase-percona/pull/811)) build(deps-dev): bump org.apache.tomcat:tomcat-jdbc from 11.0.27 to 11.0.29 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#820](https://github.com/liquibase/liquibase-percona/pull/820)) build(deps): bump org.apache.maven:apache-maven from 3.10.1 to 3.10.2 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#814](https://github.com/liquibase/liquibase-percona/pull/814)) build(deps): bump actions/setup-java from 6.2.0 to 6.3.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#813](https://github.com/liquibase/liquibase-percona/pull/813)) build(deps): bump org.apache.maven:apache-maven from 3.10.0 to 3.10.1 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#809](https://github.com/liquibase/liquibase-percona/pull/809)) build(deps): bump org.codehaus.mojo:exec-maven-plugin from 3.6.4 to 3.7.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#810](https://github.com/liquibase/liquibase-percona/pull/810)) build(deps-dev): bump org.codehaus.mojo:build-helper-maven-plugin from 3.7.0 to 3.8.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#791](https://github.com/liquibase/liquibase-percona/pull/791)) build(deps-dev): bump org.mariadb.jdbc:mariadb-java-client from 3.5.10 to 4.0.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#804](https://github.com/liquibase/liquibase-percona/pull/804)) build(deps-dev): bump org.codehaus.mojo:build-helper-maven-plugin from 3.6.2 to 3.7.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#803](https://github.com/liquibase/liquibase-percona/pull/803)) build(deps): bump actions/setup-java from 6.1.0 to 6.2.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#797](https://github.com/liquibase/liquibase-percona/pull/797)) build(deps): bump org.apache.maven.plugins:maven-enforcer-plugin from 3.6.3 to 3.7.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#794](https://github.com/liquibase/liquibase-percona/pull/794)) build(deps-dev): bump org.jacoco:jacoco-maven-plugin from 0.8.15 to 0.8.16 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#792](https://github.com/liquibase/liquibase-percona/pull/792)) build(deps): bump org.apache.maven.plugins:maven-surefire-plugin from 3.6.0 to 3.6.1 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#790](https://github.com/liquibase/liquibase-percona/pull/790)) build(deps-dev): bump com.mysql:mysql-connector-j from 26.7.0 to 26.10.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#789](https://github.com/liquibase/liquibase-percona/pull/789)) build(deps): bump actions/setup-java from 6.0.1 to 6.1.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#786](https://github.com/liquibase/liquibase-percona/pull/786)) build(deps): bump com.github.spotbugs:spotbugs-maven-plugin from 4.10.4.1 to 4.10.5.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#785](https://github.com/liquibase/liquibase-percona/pull/785)) build(deps-dev): bump org.apache.tomcat:tomcat-jdbc from 11.0.26 to 11.0.27 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#780](https://github.com/liquibase/liquibase-percona/pull/780)) build(deps): bump org.apache.maven:apache-maven from 3.9.16 to 3.10.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#775](https://github.com/liquibase/liquibase-percona/pull/775)) build(deps): bump aws-actions/configure-aws-credentials from 6.2.4 to 6.3.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#772](https://github.com/liquibase/liquibase-percona/pull/772)) build(deps-dev): bump org.apache.tomcat:tomcat-jdbc from 11.0.25 to 11.0.26 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#766](https://github.com/liquibase/liquibase-percona/pull/766)) build(deps): bump aws-actions/aws-secretsmanager-get-secrets from 3.0.1 to 3.0.2 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#759](https://github.com/liquibase/liquibase-percona/pull/759)) build(deps): bump org.apache.maven.plugins:maven-compiler-plugin from 3.15.0 to 3.16.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#758](https://github.com/liquibase/liquibase-percona/pull/758)) build(deps): bump org.yaml:snakeyaml from 2.6 to 2.7 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#770](https://github.com/liquibase/liquibase-percona/pull/770)) build(deps-dev): bump org.apache.maven.plugins:maven-deploy-plugin from 3.1.4 to 3.2.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#768](https://github.com/liquibase/liquibase-percona/pull/768)) build(deps-dev): bump org.codehaus.mojo:build-helper-maven-plugin from 3.6.1 to 3.6.2 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#769](https://github.com/liquibase/liquibase-percona/pull/769)) build(deps): bump org.codehaus.mojo:exec-maven-plugin from 3.6.3 to 3.6.4 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#767](https://github.com/liquibase/liquibase-percona/pull/767)) build(deps): bump actions/setup-java from 6.0.0 to 6.0.1 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#762](https://github.com/liquibase/liquibase-percona/pull/762)) build(deps): bump com.github.spotbugs:spotbugs-maven-plugin from 4.10.4.0 to 4.10.4.1 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#761](https://github.com/liquibase/liquibase-percona/pull/761)) build(deps): bump org.apache.maven.plugins:maven-surefire-plugin from 3.5.6 to 3.6.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#757](https://github.com/liquibase/liquibase-percona/pull/757)) build(deps): bump aws-actions/configure-aws-credentials from 6.2.3 to 6.2.4 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#754](https://github.com/liquibase/liquibase-percona/pull/754)) build(deps): bump org.mariadb.jdbc:mariadb-java-client from 2.7.11 to 2.7.14 in /src/it/allChangesLiquibaseMariaDB2x @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#752](https://github.com/liquibase/liquibase-percona/pull/752)) build(deps): bump actions/setup-java from 5.7.0 to 6.0.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+- ([#750](https://github.com/liquibase/liquibase-percona/pull/750)) build(deps): bump com.github.spotbugs:spotbugs-maven-plugin from 4.10.3.0 to 4.10.4.0 @[dependabot[bot]](https://github.com/apps/dependabot)
+</details>
+
+**Full Changelog**: https://github.com/liquibase/liquibase-percona/compare/v5.0.4...v5.0.4.1
+
 ## [v5.0.4](https://github.com/liquibase/liquibase-percona/tree/v5.0.4) (2026-08-21)
 
 Support for Liquibase 5.0.4.
