@@ -16,8 +16,6 @@ package liquibase.ext.percona;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import liquibase.Scope;
 import liquibase.change.Change;
@@ -34,9 +32,6 @@ import liquibase.resource.ResourceAccessor;
 
 public class PerconaFormattedSqlChangeLogParser extends FormattedSqlChangeLogParser {
     private static final Logger LOG = Scope.getCurrentScope().getLog(PerconaFormattedSqlChangeLogParser.class);
-
-    private static final Pattern USE_PERCONA_PATTERN = Pattern.compile("(?im)^\\s*\\-\\-\\s*liquibasePercona:usePercona=\"(false|true)\"\\s*$");
-    private static final Pattern PERCONA_OPTIONS_PATTERN = Pattern.compile("(?im)^\\s*\\-\\-\\s*liquibasePercona:perconaOptions=\"(.*)\"\\s*$");
 
     @Override
     public int getPriority() {
@@ -75,22 +70,22 @@ public class PerconaFormattedSqlChangeLogParser extends FormattedSqlChangeLogPar
                 perconaChanges.add(perconaChange);
 
                 String sql = perconaChange.getSql();
-                Matcher usePerconaMatcher = USE_PERCONA_PATTERN.matcher(sql);
-                if (usePerconaMatcher.find()) {
-                    boolean usePercona = Boolean.parseBoolean(usePerconaMatcher.group(1));
+                Boolean usePercona = SqlDirectives.usePercona(sql);
+                if (usePercona != null) {
                     perconaChange.setUsePercona(usePercona);
                     usePerconaChangeSet = usePerconaChangeSet || usePercona;
                 }
 
-                Matcher perconaOptionsMatcher = PERCONA_OPTIONS_PATTERN.matcher(sql);
-                if (perconaOptionsMatcher.find()) {
-                    perconaChange.setPerconaOptions(perconaOptionsMatcher.group(1));
+                String perconaOptions = SqlDirectives.perconaOptions(sql);
+                if (perconaOptions != null) {
+                    perconaChange.setPerconaOptions(perconaOptions);
                 }
             }
 
             if (!usePerconaChangeSet) {
                 LOG.fine(String.format("Not using percona toolkit for changeset %s::%s::%s, because no change requests it",
                         changeSet.getFilePath(), changeSet.getId(), changeSet.getAuthor()));
+                useConvertedChangesWithDirectives(changeSet, perconaChanges);
                 continue;
             }
 
@@ -132,6 +127,30 @@ public class PerconaFormattedSqlChangeLogParser extends FormattedSqlChangeLogPar
     }
 
     /**
+     * Swaps, in place, the changes that carry a {@code --liquibasePercona:} directive line for their converted
+     * counterparts, so the directive line is not sent to the database even though percona is not used.
+     * The other changes stay as parsed.
+     */
+    private static void useConvertedChangesWithDirectives(ChangeSet changeSet, List<PerconaRawSQLChange> convertedChanges) {
+        List<Change> originalChanges = new ArrayList<>(changeSet.getChanges());
+        List<Change> changes = new ArrayList<>();
+        boolean swapped = false;
+        for (int i = 0; i < originalChanges.size(); i++) {
+            Change original = originalChanges.get(i);
+            if (SqlDirectives.hasDirectives(((RawSQLChange) original).getSql())) {
+                changes.add(convertedChanges.get(i));
+                swapped = true;
+            } else {
+                changes.add(original);
+            }
+        }
+        if (swapped) {
+            changeSet.removeAllChanges(originalChanges);
+            changes.forEach(changeSet::addChange);
+        }
+    }
+
+    /**
      * The parser that would read this file if this one were not installed, or {@code null} when that is the core
      * formatted SQL parser, which {@code super.parse} already is. A delegate that asks the factory for the parser of
      * the same file gets this parser back and recurses.
@@ -154,8 +173,7 @@ public class PerconaFormattedSqlChangeLogParser extends FormattedSqlChangeLogPar
     private static void warnIfPerconaRequested(ChangeSet changeSet) {
         boolean requested = changeSet.getChanges().stream()
                 .filter(change -> change instanceof RawSQLChange && !(change instanceof PerconaRawSQLChange))
-                .map(change -> USE_PERCONA_PATTERN.matcher(String.valueOf(((RawSQLChange) change).getSql())))
-                .anyMatch(matcher -> matcher.find() && Boolean.parseBoolean(matcher.group(1)));
+                .anyMatch(change -> Boolean.TRUE.equals(SqlDirectives.usePercona(((RawSQLChange) change).getSql())));
         if (requested) {
             LOG.warning(String.format("Not using percona toolkit for changeset %s::%s::%s, because it mixes sql "
                             + "with other change types",
@@ -167,7 +185,7 @@ public class PerconaFormattedSqlChangeLogParser extends FormattedSqlChangeLogPar
         PerconaRawSQLChange perconaChange = new PerconaRawSQLChange();
         perconaChange.setSql(rawSQLChange.getSql());
         perconaChange.setSplitStatements(rawSQLChange.isSplitStatements());
-        perconaChange.setStripComments(rawSQLChange.isStripComments());
+        perconaChange.setStripComments(rawSQLChange.isStripComments(), rawSQLChange.isStripCommentsUsedDefaultValue());
         perconaChange.setEndDelimiter(rawSQLChange.getEndDelimiter());
         perconaChange.setRerunnable(rawSQLChange.isRerunnable());
         perconaChange.setComment(rawSQLChange.getComment());

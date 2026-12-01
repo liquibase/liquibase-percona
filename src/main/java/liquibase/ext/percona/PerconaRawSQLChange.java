@@ -46,15 +46,34 @@ public class PerconaRawSQLChange extends RawSQLChange implements PerconaChange {
 
     @Override
     public SqlStatement[] generateStatements(Database database) {
+        SqlStatement[] statements = generateStatementsWithoutDirectives(database);
         String table = getTargetTableName();
         if (table == null) {
             // can't use percona toolkit for whatever reason
-            return super.generateStatements(database);
+            return statements;
         }
 
-        return PerconaChangeUtil.generateStatements(this,
-                database,
-                super.generateStatements(database));
+        return PerconaChangeUtil.generateStatements(this, database, statements);
+    }
+
+    /**
+     * The statements of this change without its {@code --liquibasePercona:} directive lines. The parser already read
+     * them, and they are not valid comments in MySQL (no space after {@code --}), so they must not reach the database
+     * when comments are kept. The sql of the change, and so its checksum, stays as written.
+     */
+    private SqlStatement[] generateStatementsWithoutDirectives(Database database) {
+        String sql = getSql();
+        if (!SqlDirectives.hasDirectives(sql)) {
+            return super.generateStatements(database);
+        }
+        RawSQLChange withoutDirectives = new RawSQLChange(SqlDirectives.withoutDirectives(sql));
+        withoutDirectives.setChangeSet(getChangeSet());
+        withoutDirectives.setSplitStatements(isSplitStatements());
+        withoutDirectives.setStripComments(isStripComments(), isStripCommentsUsedDefaultValue());
+        withoutDirectives.setEndDelimiter(getEndDelimiter());
+        withoutDirectives.setRerunnable(isRerunnable());
+        withoutDirectives.setDbms(getDbms());
+        return withoutDirectives.generateStatements(database);
     }
 
     /**
@@ -202,9 +221,15 @@ public class PerconaRawSQLChange extends RawSQLChange implements PerconaChange {
         return Collections.unmodifiableSet(fields);
     }
 
+    /**
+     * A change that will not use percona, because its flag is false or it has no flag and the default is off, does
+     * not need the toolkit, so a missing toolkit is not reported for it.
+     */
     @Override
     public ValidationErrors validate(Database database) {
-        return PerconaChangeUtil.validate(super.validate(database), database);
+        ValidationErrors errors = super.validate(database);
+        boolean wantsPercona = usePercona != null ? usePercona : Configuration.getDefaultOn();
+        return wantsPercona ? PerconaChangeUtil.validate(errors, database) : errors;
     }
 
     @SuppressWarnings("PMD.UselessOverridingMethod")
