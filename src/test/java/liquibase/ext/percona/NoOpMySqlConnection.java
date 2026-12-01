@@ -87,4 +87,9 @@ public class NoOpMySqlConnection extends ConnectionImpl {
         final String user = info.getProperty(PropertyKey.USER.getKeyName());
         return new MockDatabaseMetaData(this, user);
     }
+
+    @Override
+    public boolean isClosed() {
+        return false;
+    }
 }
