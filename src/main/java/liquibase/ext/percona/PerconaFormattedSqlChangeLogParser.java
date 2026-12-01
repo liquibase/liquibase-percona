@@ -91,7 +91,7 @@ public class PerconaFormattedSqlChangeLogParser extends FormattedSqlChangeLogPar
             if (!usePerconaChangeSet) {
                 LOG.fine(String.format("Not using percona toolkit for changeset %s::%s::%s, because no change requests it",
                         changeSet.getFilePath(), changeSet.getId(), changeSet.getAuthor()));
-                useConvertedChangesWithDirectives(changeSet, perconaChangeSet.getChanges());
+                useConvertedChangesWithDirectives(changeSet, perconaChanges);
                 continue;
             }
 
@@ -137,7 +137,7 @@ public class PerconaFormattedSqlChangeLogParser extends FormattedSqlChangeLogPar
      * counterparts, so the directive line is not sent to the database even though percona is not used.
      * The other changes stay as parsed.
      */
-    private static void useConvertedChangesWithDirectives(ChangeSet changeSet, List<Change> convertedChanges) {
+    private static void useConvertedChangesWithDirectives(ChangeSet changeSet, List<PerconaRawSQLChange> convertedChanges) {
         List<Change> originalChanges = new ArrayList<>(changeSet.getChanges());
         List<Change> changes = new ArrayList<>();
         boolean swapped = false;
