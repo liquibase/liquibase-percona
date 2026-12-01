@@ -50,11 +50,12 @@ public class DatabaseConnectionUtil {
     private final boolean isSsl;
 
     public DatabaseConnectionUtil(DatabaseConnection connection) {
-        this.host = determineHost(connection.getURL());
-        this.port = determinePort(connection.getURL());
+        String url = connection.getURL();
+        this.host = determineHost(url);
+        this.port = determinePort(url);
         this.user = determineUser(connection.getConnectionUserName());
         this.password = determinePassword(connection);
-        this.isSsl = determineUseSsl(connection.getURL());
+        this.isSsl = determineUseSsl(url);
     }
 
     public String getHost() {

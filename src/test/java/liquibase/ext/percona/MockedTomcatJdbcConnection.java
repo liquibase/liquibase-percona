@@ -15,20 +15,18 @@ package liquibase.ext.percona;
  */
 
 import java.io.PrintWriter;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.util.Properties;
 import java.util.logging.Logger;
-
 import javax.sql.DataSource;
 
 import org.apache.tomcat.jdbc.pool.ConnectionPool;
-import org.apache.tomcat.jdbc.pool.DisposableConnectionFacade;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
 import org.apache.tomcat.jdbc.pool.PooledConnection;
-import org.apache.tomcat.jdbc.pool.ProxyConnection;
 
 public class MockedTomcatJdbcConnection {
 
@@ -47,10 +45,17 @@ public class MockedTomcatJdbcConnection {
         ConnectionPool pool = new ConnectionPool(poolProps);
         PooledConnection pooledConnection = new PooledConnection(poolProps, pool);
         pooledConnection.connect();
-        ProxyConnection proxyConnection = new ProxyConnection(null, pooledConnection, true) {};
-        DisposableConnectionFacade invocationHandler = new DisposableConnectionFacade(proxyConnection) {};
-        Connection connection = (Connection) Proxy.newProxyInstance(DisposableConnectionFacade.class.getClassLoader(), new Class[] {Connection.class}, invocationHandler);
-        return connection;
+        InvocationHandler invocationHandler = (proxy, method, args) -> {
+            Connection connection = pooledConnection.getConnection();
+            if ("unwrap".equals(method.getName()) && args != null && args.length == 1
+                    && args[0] instanceof Class
+                    && ((Class<?>) args[0]).isInstance(pooledConnection)) {
+                return pooledConnection;
+            }
+            return method.invoke(connection, args);
+        };
+        return (Connection) Proxy.newProxyInstance(MockedTomcatJdbcConnection.class.getClassLoader(),
+                new Class[] {Connection.class}, invocationHandler);
     }
 
     private static class MockDataSource implements DataSource {
