@@ -1,5 +1,5 @@
 ARG LIQUIBASE_VERSION=5.0.4
-ARG LB_PERCONA_VERSION=5.0.4
+ARG LB_PERCONA_VERSION=5.0.4.1
 # https://www.percona.com/downloads/
 # https://downloads.percona.com/downloads/percona-toolkit/3.7.1-4/binary/tarball/percona-toolkit-3.7.1_x86_64.tar.gz
 ARG PERCONA_TOOLKIT_VERSION=3.7.1-4
