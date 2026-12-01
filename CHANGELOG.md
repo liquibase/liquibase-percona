@@ -22,6 +22,7 @@ Replace: [#$1](https://github.com/liquibase/liquibase-percona/issues/$1)
 
 ## 🧰 Maintenance
 
+- ([#829](https://github.com/liquibase/liquibase-percona/pull/829)) chore: Prepare release 5.0.4.1 @adangel
 - ([#817](https://github.com/liquibase/liquibase-percona/pull/817)) [TECHOPS-1299] Read the vault through grouped secrets @mariiapisarenko
 - ([#778](https://github.com/liquibase/liquibase-percona/pull/778)) fix(ci): run dependabot-automerge on pull\_request instead of pull\_request\_target [TECHOPS-1328] @mariiapisarenko
 - ([#765](https://github.com/liquibase/liquibase-percona/pull/765)) ci: split PR build from Dependabot automerge [TECHOPS-1255] @mariiapisarenko
