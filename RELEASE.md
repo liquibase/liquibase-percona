@@ -120,6 +120,7 @@ The same secrets are reused. This allows to publish to maven central.
 
 ### LIQUIBOT_PAT_GPM_ACCESS
 Used to access liquibase maven repository on GitHub (https://github.com/orgs/liquibase/packages)
+Read at run time from the `/vault/grouped/liquibot-github-pat` secret in AWS Secrets Manager.
 
 
 ### GPG_SECRET
