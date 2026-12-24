@@ -13,13 +13,27 @@ on:
         default: ""
         type: string
 
+# The approver sees which tag they are releasing.
+run-name: Manual release of ${{ inputs.tagName }}
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    # A Liquibase reviewer approves before the job reads the signing key or the Sonatype token (TECHOPS-1589).
+    environment: release
+    env:
+      TAG_NAME: ${{ inputs.tagName }}
     steps:
+      - name: Check the input is a version tag
+        run: |
+          if [[ ! "$TAG_NAME" =~ ^v[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "::error::tagName must be a version tag such as v4.26.0"
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tagName }}
+          ref: refs/tags/${{ inputs.tagName }}
 
       # taken from https://github.com/liquibase/build-logic/blob/main/.github/workflows/extension-release-published.yml
       - name: Set up Java for publishing to Maven Central Repository
@@ -116,8 +130,8 @@ jobs:
         id: get-release
         run: |
           releases=$(curl -X GET -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/${{ github.repository }}/releases?per_page=10")
-          FOUND_RELEASE_ID=$(echo $releases | jq -r '.[] | select(.name == "${{ inputs.tagName }}") | .id')
-          FOUND_UPLOAD_URL=$(echo $releases | jq -r '.[] | select(.name == "${{ inputs.tagName }}") | .upload_url')
+          FOUND_RELEASE_ID=$(echo $releases | jq -r '.[] | select(.name == env.TAG_NAME) | .id')
+          FOUND_UPLOAD_URL=$(echo $releases | jq -r '.[] | select(.name == env.TAG_NAME) | .upload_url')
           FOUND_UPLOAD_URL="${FOUND_UPLOAD_URL//{?name,label\}}"
           echo "Found Release ID: $FOUND_RELEASE_ID"
           echo "Found Upload URL: $FOUND_UPLOAD_URL"
