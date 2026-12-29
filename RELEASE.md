@@ -76,7 +76,10 @@ for more detailed information about that. That's why the workflow "release-publi
    * Save it as a draft, don't publish yet.
 
 7. Run the action [manual-release-from-tag](https://github.com/liquibase/liquibase-percona/actions/workflows/manual-release-from-tag.yml)
-   from branch "main" and enter the tag "vx.y.z". This action will
+   from branch "main" and enter the tag "vx.y.z".
+   The run then waits for a Liquibase reviewer to approve it in the `release` environment.
+   You cannot approve your own run.
+   Once approved, this action will
    * checkout the tag
    * build liquibase-percona
    * attach the jar files to the draft release
