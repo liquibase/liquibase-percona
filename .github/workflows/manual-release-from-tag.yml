@@ -13,13 +13,42 @@ on:
         default: ""
         type: string
 
+# The approver sees which tag they are releasing.
+run-name: Manual release of ${{ inputs.tagName }}
+
 jobs:
-  release:
+  # Resolved before approval, so a tag moved while the run waits does not change what gets signed.
+  resolve:
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.tag.outputs.sha }}
+    steps:
+      - name: Resolve the version tag to a commit
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ inputs.tagName }}
+        run: |
+          if [[ ! "$TAG_NAME" =~ ^v[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "::error::tagName must be a version tag such as v4.26.0"
+            exit 1
+          fi
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG_NAME" --jq .sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG_NAME at $sha" >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    needs: resolve
+    name: Release ${{ inputs.tagName }} at ${{ needs.resolve.outputs.sha }}
+    runs-on: ubuntu-latest
+    # A Liquibase reviewer approves before the job reads the signing key or the Sonatype token (TECHOPS-1589).
+    environment: release
+    env:
+      TAG_NAME: ${{ inputs.tagName }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tagName }}
+          ref: ${{ needs.resolve.outputs.sha }}
 
       # taken from https://github.com/liquibase/build-logic/blob/main/.github/workflows/extension-release-published.yml
       - name: Set up Java for publishing to Maven Central Repository
@@ -116,8 +145,8 @@ jobs:
         id: get-release
         run: |
           releases=$(curl -X GET -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/${{ github.repository }}/releases?per_page=10")
-          FOUND_RELEASE_ID=$(echo $releases | jq -r '.[] | select(.name == "${{ inputs.tagName }}") | .id')
-          FOUND_UPLOAD_URL=$(echo $releases | jq -r '.[] | select(.name == "${{ inputs.tagName }}") | .upload_url')
+          FOUND_RELEASE_ID=$(echo $releases | jq -r '.[] | select(.name == env.TAG_NAME) | .id')
+          FOUND_UPLOAD_URL=$(echo $releases | jq -r '.[] | select(.name == env.TAG_NAME) | .upload_url')
           FOUND_UPLOAD_URL="${FOUND_UPLOAD_URL//{?name,label\}}"
           echo "Found Release ID: $FOUND_RELEASE_ID"
           echo "Found Upload URL: $FOUND_UPLOAD_URL"
